@@ -310,6 +310,7 @@
     <None Include="Views\PAIColocacionesView.sql" />
     <None Include="Functions\tfObtenerRetencionPorFecha.sql" />
     <None Include="Functions\Days360Nasd.sql" />
+    <None Include="Change Scripts\Patrimonios faltantes 2.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Change Scripts\Tabla titulo_flujo_comun.sql" />
@@ -359,6 +360,8 @@
     <Build Include="Stored Procedures\VerificarSaldosUltimoPeriodo.sql" />
     <Build Include="Views\SaldosUltimoPeriodoView.sql" />
     <Build Include="Views\SaldosPeriodosCerradosView.sql" />
+    <Build Include="Change Scripts\Casas de valores ago 2025.sql" />
+    <Build Include="Change Scripts\Varios clean 2024.sql" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />
