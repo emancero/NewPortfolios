@@ -311,6 +311,7 @@
     <None Include="Functions\tfObtenerRetencionPorFecha.sql" />
     <None Include="Functions\Days360Nasd.sql" />
     <None Include="Change Scripts\Patrimonios faltantes 2.sql" />
+    <None Include="Stored Procedures\GenerarComparador.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Change Scripts\Tabla titulo_flujo_comun.sql" />
