@@ -80,6 +80,7 @@
 	,TPO_COMISION_BOLSA=null
 	,INTERES_GANADO_2=null
 	from bvq_backoffice.LiqIntProv evp
+	left join (select evp_id2=evp_id, evp_observaciones from bvq_backoffice.evento_portafolio where evt_fecha>='20260101') evp2 on evp2.evp_id2=evp.evp_id
 	left join BVQ_BACKOFFICE.HISTORICO_TITULOS_PORTAFOLIO htp on evp.oper=0 and evp.htp_id=htp.htp_id and htp_dividendo=1
 		--join (
 		--	select r=row_number() over (partition by htp_tpo_id order by htp_fecha_operacion, htp_id), tpo_interes_transcurrido,tpo_comision_bolsa,htp_precio_compra,e.htp_tpo_id
@@ -100,5 +101,5 @@
 	and
 	(oper=1 or htp_dividendo=1)
 	--and fecha between '20240101' and '20240131'
-	
+	and isnull(evp2.evp_observaciones,'')<>'Reclasificación'
 	group by evp.tpo_numeracion,oper,convert(date,evp.fecha),tpo.tiv_id--,htp_fecha_operacion
