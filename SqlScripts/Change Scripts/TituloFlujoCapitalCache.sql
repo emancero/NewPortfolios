@@ -1,4 +1,5 @@
-﻿CREATE TABLE [BVQ_ADMINISTRACION].[TituloFlujoCapitalCache](
+﻿if object_id('bvq_administracion.tituloflujocapitalcache') is null
+CREATE TABLE [BVQ_ADMINISTRACION].[TituloFlujoCapitalCache](
 	[TFL_ID] [int] NOT NULL,
 	[TIV_ID] [int] NOT NULL,
 	[TFL_CODIGO] [varchar](80) NOT NULL,
