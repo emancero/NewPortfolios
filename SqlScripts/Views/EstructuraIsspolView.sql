@@ -3,7 +3,7 @@
 	tiv.tiv_id,
 	tiv.TIV_CODIGO_TITULO_SIC,evp.htp_fecha_operacion,
 	 Interes_Acumulado=iif(oper<>-1 or oper=-1 and tiv.tiv_tipo_renta=153 and tvs.TVS_CODIGO in (4,5,8,9), 0, evp.itrans*errVNFactor.errVNFactor) --itrans=sum(itrans)
-	,[Vector_Precio]=tiv_codigo_vector
+	,[Vector_Precio]=tiv_codigo_vector_no_under
 	,[Fecha_Vencimiento]=tiv.TIV_FECHA_VENCIMIENTO
 	--,[Valor nominal]=valor_nominal
 	,[Fecha_Compra]=evp_fecha_compra--htp_fecha_operacion--fecha_valor_de_compra
@@ -12,15 +12,15 @@
 	,[ID_EMISOR]=iif(ems.EMS_CODIGO='MONTECRISTI','0993121401001',pju.pju_identificacion)
 	,[Codigo_Instrumento]=case when tvl_codigo='ENC' then '11' else
 			bvq_administracion.GetIdentifierCode(
-			 coalesce(nullif(tiv_codigo_vector,''),codigo_vector_original)
+			 coalesce(nullif(tiv_codigo_vector_no_under,''),codigo_vector_original)
 			,tiv_codigo_isin)
 		end
 	,[Tipo_Instrumento]=TVS.TVS_CODIGO
 	,[id_Instrumento]=
 	case when tvl_codigo='ENC' then '20181308006O00572'
 	else
-		 case bvq_administracion.GetIdentifierCode(coalesce(nullif(tiv_codigo_vector,''),codigo_vector_original),TIV_CODIGO_ISIN)
-			when '07' then rtrim(coalesce(nullif(tiv_codigo_vector,''),codigo_vector_original))+'-'+coalesce(fixNumeracion,fon.FON_NUMERACION)
+		 case bvq_administracion.GetIdentifierCode(coalesce(nullif(tiv_codigo_vector_no_under,''),codigo_vector_original),TIV_CODIGO_ISIN)
+			when '07' then rtrim(coalesce(nullif(tiv_codigo_vector_no_under,''),codigo_vector_original))+'-'+coalesce(fixNumeracion,fon.FON_NUMERACION)
 			when '01' then TIV_CODIGO_ISIN+'-'+fon.FON_NUMERACION
 			when '00' then fon.FON_NUMERACION--,'MONTECRISTI','SANTACRUZ')
 		 end
@@ -264,6 +264,7 @@
 	--from
 	--_temp.pc evp
 	join bvq_administracion.titulo_valor tiv on tiv.tiv_id=evp.tiv_id
+	cross apply(values(nullif(tiv_codigo_vector,'_'))) tivnounder(tiv_codigo_vector_no_under)
 	join bvq_administracion.item_catalogo tre on tre.itc_id=tiv.tiv_tipo_renta
 	left join (select codigo_vector_original=tiv_codigo_vector,tiv_id_original=tiv_id from bvq_administracion.titulo_valor) org on tiv.tiv_split_de=org.tiv_id_original
 	join bvq_administracion.tipo_valor tvl on tvl.tvl_id=tiv.tiv_tipo_valor
