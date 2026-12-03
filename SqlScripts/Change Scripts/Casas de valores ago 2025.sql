@@ -9,6 +9,7 @@ update fon set fon_numero_liquidacion=case when isnull(fon.fon_numero_liquidacio
 ,fon_cva_id=cva.cva_id
 ,fon_procedencia=case when isnull(fon.fon_procedencia,'')='' then 'G' else fon.fon_procedencia end
 output deleted.fon_id,deleted.fon_cva_id,deleted.fon_procedencia,deleted.fon_numero_liquidacion into _temp.bak2026nov04cvapronum
+--select *
 from _temp.slcDesdeAgo2025 v
 left join _temp.liqQG qg on v.numope=qg.liqbvq
 left join bvq_administracion.emisor ems on asi_emi_codemi=codemi and ems_estado=21
@@ -16,7 +17,9 @@ left join bvq_administracion.emisor ems2 on ems.ems_id is null and ems2.ems_codi
 right join (
 	select tpo.fon_id,tpo_numeracion
 	--,tpo_estado,tpo_id_anterior
-	,fon_procedencia,maxtpoid=max(tpo_id),tiv_emisor,tpo_fecha_ingreso,sum(tpo_cantidad) tpo_cantidad from bvq_administracion.titulo_valor tiv
+	,fon_procedencia,maxtpoid=max(tpo_id),tiv_emisor,tpo_fecha_ingreso,sum(tpo_cantidad) tpo_cantidad
+	,old_cva_id=min(fon_cva_id)
+	from bvq_administracion.titulo_valor tiv
 	join bvq_backoffice.titulos_portafolio tpo on tpo.tiv_id=tiv.tiv_id
 	left join bvq_backoffice.isspol_progs ipr on ipr.IPR_NOMBRE_PROG=tpo.tpo_prog
 	join bvq_backoffice.fondo fon on tpo.fon_id=fon.fon_id
@@ -24,14 +27,16 @@ right join (
 	and isnull(ipr_es_cxc,0)=0
 	and tpo.tpo_estado=352--xx
 	and (
+	--1=1 or
 		isnull(fon.fon_numero_liquidacion,'')=''
 		or isnull(fon_procedencia,'')=''
 		or fon_cva_id is null
-		or fon.fon_id in (select fon_id from _temp.bak2026nov04cvapronum)
+		--or fon.fon_id in (select fon_id from _temp.bak2026nov04cvapronum)
 	)
 	group by tpo_numeracion
 	--,tpo_id_anterior
 	,tiv_emisor,tpo_fecha_ingreso,tpo.fon_id,fon_procedencia
+	having tpo_numeracion like 'urb-2025-11%'
 	--,tpo_estado
 	--order by tpo_fecha_ingreso
 ) tpo
@@ -58,9 +63,7 @@ update fon set fon_numero_liquidacion='368852', fon_procedencia='G',fon_cva_id=(
 from bvq_backoffice.fondo fon
 where fon_numeracion='FPM-2026-06-10'--URB-2025-11-18'
 
-select fon_id,fon_procedencia from sicavest.bvq_backoffice.fondo where isnull(fon_procedencia,'') not in ('g','q','') order by fon_id
-use sicavest
-select *
+--select fon_id,fon_procedencia from sicavest.bvq_backoffice.fondo where isnull(fon_procedencia,'') not in ('g','q','') order by fon_id
 
 
 update fon set fon_procedencia=bolsa
@@ -79,7 +82,7 @@ join sicavest.bvq_backoffice.fondo fon2 on fon2.fon_id=fon.fon_id
 where isnull(fon.fon_procedencia,'')<>isnull(fon2.fon_procedencia,'')
 and fon.fon_id not in (876,877,878)
 and datediff(m,tpo_fecha_ingreso,'20241201')=0
-and fon2.fon_procedencia='Q' and fon.fon_numero_liquidacion<1e5
+and fon2.fon_procedencia in ('Q','G') and fon.fon_numero_liquidacion<1e5
 
 update fon set fon_procedencia=fon2.fon_procedencia
 from bvq_backoffice.fondo fon
@@ -93,6 +96,119 @@ and not (
 )-- and fon.fon_numero_liquidacion<1e5
 	and tpo_fecha_ingreso<='20260630'
 and fon.FON_NUMLIQ_TEMP is not null
+
+--Cambios 24-nov-2026
+--(me había equivocado la primera vez porque hay dos operaciones del 12-sep una extrabursátil otra por GYE)
+update fon set fon_procedencia='N' from bvq_backoffice.fondo fon where fon_numeracion in
+('MDF-2025-09-12-3','MDF-2025-09-12-4')
+
+update fon set fon_procedencia='G',fon_cva_id=65 
+from bvq_backoffice.fondo fon where fon_numeracion in
+('MDF-2025-09-12','MDF-2025-09-12-2')
+
+update fon set fon_procedencia='N' from bvq_backoffice.fondo fon where fon_numeracion in
+('MDF-2025-09-30-3')
+
+update fon set fon_procedencia='G'
+from bvq_backoffice.fondo fon
+join _temp.xoperaciones x on fon.fon_numero_liquidacion=liq
+where fon_id>=940 and fon_procedencia='Q'
+
+update fon set fon_procedencia='G', fon_numero_liquidacion='356836'
+from bvq_backoffice.fondo fon
+where fon_numeracion like 'fns-2025-11-18'
+
+if not exists(select * from bvq_backoffice.EXCEPCION_ABONO_INTERES_SB where EAI_EVP_ID=7002)
+	insert into bvq_backoffice.EXCEPCION_ABONO_INTERES_SB(eai_evp_id)
+	values(7002)
+if not exists(select * from bvq_backoffice.EXCEPCION_ABONO_INTERES_SB where EAI_EVP_ID=7005)
+	insert into bvq_backoffice.EXCEPCION_ABONO_INTERES_SB(eai_evp_id)
+	values(7005)
+
+update fon set fon_procedencia='G'
+from bvq_backoffice.fondo fon
+join _temp.xoperaciones x on fon.fon_numero_liquidacion=liq
+where --fon_id>=540 and 
+(
+	fon_procedencia='Q'
+	and not (fon_cva_id is null and fon_numeracion like 'ast%')
+	and fon_numeracion not like 'fes-%'
+	or fon_numeracion like 'tel-2024-12%'
+)
+and fon_numeracion in ('TEL-2024-12-03','PCH-2025-03-28','CER-2025-04-14','SGE-2025-04-16-2','PCF-2025-05-19')
+
+update fon set fon_procedencia='N'
+from bvq_backoffice.fondo fon
+where fon_numeracion='MDF-2025-10-01'
+
+update cva set cva_codigo_sb='CV47'
+from bvq_administracion.casa_valores cva
+join bvq_administracion.persona_juridica pju on cva.pju_id=pju.pju_id
+where cva_siglas='vct'
+
+--25-nov
+update enc set enc_valor='AA-'
+from bvq_administracion.emision_calificacion enc
+where enc_numero_emision='2022.G.02.003580' and enc_valor like 'A%-'
+
+--Patrimonio técnico Banco Internacional y fondo LegacyPrime para nov 2025
+if not exists (select * from bvq_administracion.variables_balance where vba_fecha_desde='20251101' and ems_id in (61,1105))
+begin
+	insert into bvq_administracion.variables_balance
+	select ems,'20251101','20251130',pat
+	from (
+	values (483286357,61),
+	(11280504,1105)
+	) v(pat,ems)
+	--select * from bvq_administracion.emisor where ems_Nombre like '%etf%'
+
+	insert into bvq_administracion.composicion_capital (
+	emi_id,cca_tipo,cca_autorizado,cca_suscrito,cca_estado,cca_fecha_actualizacion
+	)
+	select 1105,'O',11280504,11280504,21,'20251101'-- from bvq_administracion.composicion_capital order by cca_id descwhere emi_id=1099--61order by cca_id desc-- where emi_id=611105
+end
+
+--26-nov
+--Colocar el código de Activa en Andes Capital, pues cambió de nombre en sept. 2025
+--y la SBS no tiene un código para Andes Capital
+update cva set cva_codigo_sb='CV02'
+from bvq_administracion.casa_valores cva
+join bvq_administracion.persona_juridica pju on cva.pju_id=pju.pju_id
+where (--pju_razon_social like '%activa%' or 
+pju_razon_social like 'andes capital%')
+
+--Fecha de inscripción del fondo Legacyprime
+update tiv set tiv_fecha_inscripcion_sic='20250317'
+from bvq_administracion.titulo_valor tiv
+join bvq_administracion.emisor ems on tiv_emisor=ems_id
+where (tiv_id=8923 and ems_nombre like '%legacy%prime%')--fiducia%etf%'--andes cap%'
+
+--27 nov
+--Bono del estado comprado el 2025-12-31 por 29MM aprox, faltaba el documento de aprobación
+update fon set fon_numero_resolucion='I-RES-2025-72-CINV-ISSPOL'
+--select fon_numero_resolucion,*
+from bvq_backoffice.fondo fon where fon_id=1049
+
+--Fecha de emisión de HSC-2025-12-29, tiv_id 9722
+update tiv set tiv_fecha_inscripcion_sic='20251023'
+from bvq_administracion.titulo_valor tiv where tiv_id=9722
+
+--1-dic
+update fon set fon_procedencia='G'
+from bvq_backoffice.fondo FON where fon_id in (1054,1056) and fon_numeracion like 'EMG-2026-02-25%'
+
+update fon set fon_numero_liquidacion=liq
+from bvq_backoffice.fondo fon
+join bvq_backoffice.titulos_portafolio tpo on tpo.fon_id=fon.fon_id
+join bvq_administracion.titulo_valor tiv on tpo.tiv_id=tiv.tiv_id
+join bvq_administracion.emisor ems on tiv_emisor=ems_id
+join (values(9.5,362238),(9.75,362239)) v(i,liq) on tiv_tasa_interes=i
+where ems_nombre like '%emising%' and fon_numeracion like 'EMG-2026-02-25%'
+
+--2-dic
+update tiv set tiv_fecha_inscripcion_sic='20250116'
+from bvq_administracion.titulo_valor tiv
+join bvq_administracion.emisor emi on tiv_emisor=emi_id where emi_nombre like '%etf%'
 
 
 commit tran
