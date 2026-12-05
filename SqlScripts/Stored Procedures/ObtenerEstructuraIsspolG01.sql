@@ -71,11 +71,11 @@ BEGIN
 
 
 		outer apply (
-			select top 1 CCA_SUSCRITO, cca_fecha_desde
+			select top 1 CCA_SUSCRITO, cca_fecha_desde=CCA_FECHA_ACTUALIZACION
 			from BVQ_ADMINISTRACION.COMPOSICION_CAPITAL cca --where CCA_ESTADO=21
 			where cca.emi_id=e.ems_id
-			and cca_fecha_desde<=@fecha
-			order by cca_fecha_desde desc
+			and cca_fecha_actualizacion<=@fecha--desde<=@fecha
+			order by cca_fecha_actualizacion desc--desde desc
 		) cca
 
 		outer apply (
