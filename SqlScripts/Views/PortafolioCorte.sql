@@ -567,7 +567,8 @@
 	inner join bvq_administracion.tipo_valor tvl on tvl.tvl_id=tiv_tipo_valor
 	inner join bvq_administracion.emisor ems on tiv_emisor=ems.ems_id
 	left join  bvq_administracion.item_catalogo itcpais on ems_pais=itcpais.itc_id
-	left join  bvq_administracion.item_catalogo itcsector on ems_sector=itcsector.itc_id
+	outer apply(values(case when ems.ems_id=1118 and htp.c>='20261130' then 751 else ems.ems_sector end)) secfix(ems_sector_fix)
+	left join  bvq_administracion.item_catalogo itcsector on secfix.ems_sector_fix=itcsector.itc_id
 	inner join bvq_backoffice.portafolio por on por.por_id=htp.por_id
  
 	
