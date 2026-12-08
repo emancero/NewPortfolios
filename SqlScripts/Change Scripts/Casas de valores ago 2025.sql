@@ -227,7 +227,7 @@ join bvq_administracion.emisor ems on tiv_emisor=ems_id where tiv_codigo='ETFCDP
 
 --Casa de valores de primer renglón de Emising
 update fon set fon_cva_id=76
-from bvq_backoffice.fondo where fon_numeracion='EMG-2026-02-25'-- in (1054,1056)
+from bvq_backoffice.fondo fon where fon_numeracion='EMG-2026-02-25'-- in (1054,1056)
 commit tran
 
 --select tpo_estado,fon_id,* from bvq_backoffice.titulos_portafolio tpo where tpo_numeracion='HSC-2026-04-10-3'
