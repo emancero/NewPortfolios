@@ -210,7 +210,24 @@ update tiv set tiv_fecha_inscripcion_sic='20250116'
 from bvq_administracion.titulo_valor tiv
 join bvq_administracion.emisor emi on tiv_emisor=emi_id where emi_nombre like '%etf%'
 
+--3-dic
+--Dede febrero 2026 ya no están los números de resolución (Documento de aprobación según Sicav)
+update fon set fon_numero_resolucion=numero_resolucion
+--select *
+from siisspolweb.siisspolweb.inversion.inversion i
+--join siisspolweb.siisspolweb.inversion.int_inversion ii on ii.id_inversion=i.id_inversion
+left join bvq_backoffice.fondo fon on fon.fon_numeracion=i.nombre
+where datediff(m,'20260201',i.fecha) between 0 and 3-- or i.id_inversion is null
+and fon_numero_resolucion is null
 
+--Fecha de emisión del fondo ETF Fiducia
+update tiv set tiv_fecha_inscripcion_sic='20250116'
+from bvq_administracion.titulo_valor tiv
+join bvq_administracion.emisor ems on tiv_emisor=ems_id where tiv_codigo='ETFCDP000000008832'
+
+--Casa de valores de primer renglón de Emising
+update fon set fon_cva_id=76
+from bvq_backoffice.fondo where fon_numeracion='EMG-2026-02-25'-- in (1054,1056)
 commit tran
 
 --select tpo_estado,fon_id,* from bvq_backoffice.titulos_portafolio tpo where tpo_numeracion='HSC-2026-04-10-3'
