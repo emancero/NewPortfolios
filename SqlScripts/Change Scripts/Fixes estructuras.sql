@@ -51,7 +51,9 @@ and 1=0 --desactivar pues ya se reportó (volver a activar para mantener consist
 
 --Calificación de la emisión 02.003866 de Pharmabrand
 --Se obtuvo de la web de la bvq, emisiones, fecha de aprobación, calificación y calificadora inicial. Pharmabrand (venció nov-2024)
-if not exists(
+if 
+1=0 and --desactivar pues ya se reportó
+not exists(
 	select * from bvq_administracion.EMISION_CALIFICACION where enc_numero_emision='2023.Q.02.003866' and enc_fecha_desde='20231031'
 )
 	insert into bvq_administracion.emision_calificacion
@@ -61,12 +63,12 @@ if not exists(
 		,'2023.Q.02.003866',10,'20231031','AAA',21,'0203866'
 	)
 
+
 --Patrimonio técnico sobrepuesto, Banco del pacífico
 update vba set vba_fecha_hasta='20231108'
 --select *
 from bvq_administracion.variables_balance vba where ems_id=59 and vba_fecha_hasta='20231231'
-and 1=0 --desactivar pues ya se reportó
-
+and 1=0 --desactivar pues ya se reportó (no está en producción)
 
 
 
@@ -75,7 +77,7 @@ and 1=0 --desactivar pues ya se reportó
 
 
 
-
+--SOLO ESTOS ESTÁN ACTIVOS ----------------------------------------------
 --18/feb/2026
 --"Más Valores" es CAVAMASA
 --No prob. pues cva_codigo_sb solo aplica en estructuras
@@ -84,38 +86,28 @@ from bvq_administracion.casa_valores cva where cva_siglas='msv'
 and cva_codigo_sb is null
 
 
-
-delete from corteslist
-insert into corteslist values ('20231231',1)
-exec bvq_backoffice.generarcompraventaflujo
-
 --resolución en encargo fiduciario Santa cruz
 --No prob. porque el número de resolución solo se utiliza en estructuras
-update fon set FON_NUMERO_RESOLUCION='SN'--,FON_PROCEDENCIA='N'
---select fon_numero_resolucion,fon_procedencia,*
-from bvq_backoffice.portafoliocorte pc
-join bvq_backoffice.titulos_portafolio tpo on pc.httpo_id=tpo.tpo_id
-join bvq_backoffice.fondo fon on fon.fon_id=tpo.fon_id
-where tvl_codigo='enc'
-and fon_numero_resolucion is null
+update fon set fon_numero_resolucion='SN'
+from bvq_backoffice.fondo fon
+where fon_numeracion in ('MONTECRISTI-2015-12-29','MONTECRISTI-2015-12-29-2')
 --select * from _temp.g3sh where idemi='0993121401001'
 --SCVS.INMV.DNNF.2019.1811
 
 --tiv_numero_supercias en encargo fiducuciario
 --No prob. porque el número de resolución solo se utiliza en estructuras
-update tiv set tiv_numero_supercias='SCVS-INMV-DNNF-2019-1811'
---select distinct tiv.tiv_id,tiv_numero_supercias
-from bvq_backoffice.portafoliocorte pc
-join bvq_backoffice.titulos_portafolio tpo on pc.httpo_id=tpo.tpo_id
-join bvq_backoffice.fondo fon on fon.fon_id=tpo.fon_id
-join bvq_administracion.titulo_valor tiv on tpo.tiv_id=tiv.tiv_id
-where tvl_codigo='enc' and tiv_numero_supercias is null
+update fon set tiv_numero_supercias='SCVS-INMV-DNNF-2019-1811'
+from bvq_backoffice.fondo fon join bvq_administracion.titulo_valor tiv on tiv.tiv_id=fon.fon_tiv_id
+where fon_numeracion in ('MONTECRISTI-2015-12-29','MONTECRISTI-2015-12-29-2')
+--FIN SOLO ESTOS ESTÁN ACTIVOS ----------------------------------------------
+
 
 
 
 --------------------------------------------------------------------------------------------
 --Todos los comentarios posteriores a este punto no aplican pues ya están en producción
 --------------------------------------------------------------------------------------------
+
 
 --Bolsa de valores (procedencia) --------------------------------------------------
 --Se probó con el query en el siguiente comentario:
