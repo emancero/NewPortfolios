@@ -4,7 +4,7 @@
 		,montooper=sum(
 			signo
 			*montooper
-			+case when tpo.tpo_id=1516 and htp_fecha_operacion='20260120' then 300000 end
+			+case when tpo.tpo_id=1516 and htp_fecha_operacion='20260120' then 300000 else 0 end
 			)
 		,itrans=sum(itrans)--o sum(TPO_INTERES_TRANSCURRIDO)
 		,tpo_numeracion
