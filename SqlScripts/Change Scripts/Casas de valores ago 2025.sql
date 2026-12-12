@@ -59,14 +59,18 @@ and mergedLiq.fon_id is null--no cambiar liquidación combinada
 --G ANC URB-2025-11-18
 
 --Fondo Legacy Prime
-update fon set fon_numero_liquidacion='368852', fon_procedencia='G',fon_cva_id=(select cva_id from BVQ_ADMINISTRACION.casa_valores cva where cva_siglas='smc')
+update fon set
+	 fon_numero_liquidacion='368852'
+	,fon_procedencia='G'
+	,fon_cva_id=(select cva_id from BVQ_ADMINISTRACION.casa_valores cva where cva_siglas='smc')
 from bvq_backoffice.fondo fon
 where fon_numeracion='FPM-2026-06-10'--URB-2025-11-18'
 
 --select fon_id,fon_procedencia from sicavest.bvq_backoffice.fondo where isnull(fon_procedencia,'') not in ('g','q','') order by fon_id
 
 
-update fon set fon_procedencia=bolsa
+update fon set
+	 fon_procedencia=bolsa
 --use sicavprod
 --select *
 from
@@ -75,7 +79,8 @@ from
 ) v(fonid,bolsa)
 join bvq_backoffice.fondo fon on fon.fon_id=fonid
 
-update fon set fon_procedencia=fon2.fon_procedencia
+update fon set
+	 fon_procedencia=fon2.fon_procedencia
 from bvq_backoffice.fondo fon
 join (select tpo_fecha_ingreso,fon_id,tpo_cantidad=sum(tpo_cantidad) from bvq_backoffice.titulos_portafolio group by fon_id,tpo_fecha_ingreso) tpo on fon.fon_id=tpo.fon_id
 join sicavest.bvq_backoffice.fondo fon2 on fon2.fon_id=fon.fon_id
