@@ -147,6 +147,7 @@ join bvq_administracion.persona_juridica pju on cva.pju_id=pju.pju_id
 where cva_siglas='vct'
 
 --25-nov
+--zzz
 update enc set enc_valor='AA-'
 from bvq_administracion.emision_calificacion enc
 where enc_numero_emision='2022.G.02.003580' and enc_valor like 'A%-'
@@ -154,19 +155,25 @@ where enc_numero_emision='2022.G.02.003580' and enc_valor like 'A%-'
 --Patrimonio técnico Banco Internacional y fondo LegacyPrime para nov 2025
 if not exists (select * from bvq_administracion.variables_balance where vba_fecha_desde='20251101' and ems_id in (61,1105))
 begin
-	insert into bvq_administracion.variables_balance
-	select ems,'20251101','20251130',pat
-	from (
-	values (483286357,61),
-	(11280504,1105)
-	) v(pat,ems)
-	--select * from bvq_administracion.emisor where ems_Nombre like '%etf%'
+	if not exists(
+		select * from bvq_administracion.variables_balance where ems_id in (61,1105) and
+		('20251101' between vba_fecha_desde and dateadd(s,-1,vba_fecha_hasta) or '20251130' between vba_fecha_desde and dateadd(s,-1,vba_fecha_hasta))
+	)
+		insert into bvq_administracion.variables_balance
+		select ems,'20251101','20251130',pat
+		from (
+		values (483286357,61),
+		(11280504,1105)
+		) v(pat,ems)
+		--select * from bvq_administracion.emisor where ems_Nombre like '%etf%'
+end
 
+if not exists(select * from bvq_administracion.composicion_capital where emi_id=1105 and cca_fecha_actualizacion='20251101')
 	insert into bvq_administracion.composicion_capital (
 	emi_id,cca_tipo,cca_autorizado,cca_suscrito,cca_estado,cca_fecha_actualizacion
 	)
 	select 1105,'O',11280504,11280504,21,'20251101'-- from bvq_administracion.composicion_capital order by cca_id descwhere emi_id=1099--61order by cca_id desc-- where emi_id=611105
-end
+
 
 --26-nov
 --Colocar el código de Activa en Andes Capital, pues cambió de nombre en sept. 2025
@@ -208,7 +215,8 @@ where ems_nombre like '%emising%' and fon_numeracion like 'EMG-2026-02-25%'
 --2-dic
 update tiv set tiv_fecha_inscripcion_sic='20250116'
 from bvq_administracion.titulo_valor tiv
-join bvq_administracion.emisor emi on tiv_emisor=emi_id where emi_nombre like '%etf%'
+join bvq_administracion.emisor ems on tiv_emisor=ems_id where ems_nombre like '%etf%'
+and tiv_tipo_valor=17
 
 --3-dic
 --Dede febrero 2026 ya no están los números de resolución (Documento de aprobación según Sicav)
@@ -228,6 +236,56 @@ join bvq_administracion.emisor ems on tiv_emisor=ems_id where tiv_codigo='ETFCDP
 --Casa de valores de primer renglón de Emising
 update fon set fon_cva_id=76
 from bvq_backoffice.fondo fon where fon_numeracion='EMG-2026-02-25'-- in (1054,1056)
+
+--7-dic
+update tiv set tiv_camara='DCV-BCE'
+from bvq_backoffice.titulos_portafolio tpo
+join bvq_administracion.titulo_valor tiv on tpo.tiv_id=tiv.tiv_id
+where tpo_numeracion in ('BLV-2026-02-26','OCT-2026-04-17','PCF-2026-02-26')
+
+--errores de tipeo en liquidaciones de GYE
+update fon set fon_numero_liquidacion='336357' from bvq_backoffice.fondo fon where fon_id=873 and FON_NUMERO_LIQUIDACION='33657'
+update fon set fon_numero_liquidacion='336678' from bvq_backoffice.fondo fon where fon_id=873 and FON_NUMERO_LIQUIDACION='33678'
+
+
+--8-dic
+--Casas que no se asignaron en la primera pasada
+update fon set fon_cva_id=cvaid from
+bvq_backoffice.fondo fon
+join (
+	values (1,'FES-2025-07-18-2'),
+	(27,'HVQ-2025-10-07'),
+	(28,'CEA-2025-08-20'),
+	(35,'ETF-2025-08-15'),
+	(56,'ERC-2025-08-25'),
+	(56,'LFB-2025-10-15'),
+	(56,'PCF-2025-05-19'),
+	(56,'PCF-2025-07-31'),
+	(59,'FNS-2025-11-18'),
+	(73,'SPD-2025-10-07'),
+	(73,'SPD-2025-10-07-2'),
+	(73,'SPD-2025-10-07-3'),
+	(73,'SPD-2025-10-07-4'),
+	(73,'SPD-2025-10-07-5'),
+	(73,'SPD-2025-10-07-6'),
+	(76,'EMG-2026-02-25-2')
+) v(cvaid,num)
+on fon.fon_numeracion=num
+
+--11-dic
+
+--OCT-2026-03-31	1076	OCT-2026-03-31
+--PCH-2026-04-02-2	1077	PCH-2026-04-02-2
+--GYQ-2026-04-02-2	1078	GYQ-2026-04-02-2
+update fon set fon_numero_resolucion='I-RES-2026-12-CINV-ISSPOL' from bvq_backoffice.fondo fon where fon_id between 1076 and 1078
+--Hospicapital
+update fon set fon_procedencia='N'
+from bvq_backoffice.fondo fon where fon_numeracion like 'HSC-2026-04-10-3' and fon_id=1081
+--MDF
+update fon set fon_procedencia='N'
+from bvq_backoffice.fondo fon where fon_numeracion like 'MDF-2026-05-07%'--fon_id between 1076 and 1078--1077
+
+
 commit tran
 
 --select tpo_estado,fon_id,* from bvq_backoffice.titulos_portafolio tpo where tpo_numeracion='HSC-2026-04-10-3'
