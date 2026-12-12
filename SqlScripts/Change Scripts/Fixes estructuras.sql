@@ -9,7 +9,10 @@
 --go
 --Comprobar que son títulos vencidos hace mucho tiempo (vencen máximo a SEP-2024)
 --son papeles comerciales que no tienen calificación del emisor y vencieron SEP-2024
-select distinct tiv_fecha_vencimiento,tiv_tipo_valor,eca.eca_id,ems.ems_id,ems_codigo,tiv.tiv_id,ems.ems_nombre--,enc.*
+--select * from sys.objects where name='tivCodigoTituloSicErr'
+
+--1 Los siguientes papeles comerciales no tenían la calificación correcta, fue corregida, vencieron hace tiempo
+select distinct Emisor=ems.ems_nombre,Papel='Papel comercial',Vencimiento=tiv_fecha_vencimiento,Calificación=enc_valor--,tiv_tipo_valor,eca.eca_id,ems.ems_id,ems_codigo,tiv.tiv_id,ems.ems_nombre--,enc.*
 from
 bvq_administracion.titulo_valor tiv
 join bvq_administracion.emisor ems on tiv.tiv_emisor=ems.ems_id
@@ -20,12 +23,22 @@ left join bvq_administracion.emisores_calificacion eca on eca.emi_id=ems.ems_id
 join BVQ_ADMINISTRACION.EMISION_CALIFICACION enc on enc_numero_corto_emision='02'+right(tiv_numero_rmv,5)
 and enc_estado=21
 where tiv_codigo_titulo_sic='0206258'
+union
+--2 Faltaba la calificación del papel comercial de Pharmabrand desde el 31-oct-2023 al 28-feb-2025
+select top 1 Emisor=ems_nombre,Papel='Papel comercial',Vencimiento=tiv_fecha_vencimiento,Valor=enc_valor
+--,[Fecha calif. desde]=convert(datetime,'20231031')
+--,[Fecha calif. hasta]=enc_fecha_desde
+from bvq_administracion.titulo_valor tiv
+join bvq_administracion.emisor ems on tiv_emisor=ems_id
+join bvq_administracion.emision_calificacion enc on enc.enc_numero_corto_emision=TIV_CODIGO_TITULO_SIC
+where tiv_codigo_titulo_sic like '%3866'-- order by enc_fecha_desde
 order by tiv.tiv_fecha_vencimiento desc--,tiv.tiv_id--,ENC_FECHA_DESDE,enc_fecha_hasta
 --select try
+/*
 select ems_codigo,ems_nombre,* from bvq_administracion.emisores_calificacion eca
 right join bvq_administracion.emisor ems on eca.emi_id=ems.ems_id
 where ems_codigo in ('car','cea','lfb','spd','nvc','srg','sma','dth','cpb','crs')
-
+*/
 --select tiv_codigo_titulo_sic='02'+right(inscripcion_cpmv,5)
 --from _temp.TempEstructuraIsspolView t join bvq_administracion.titulo_valor tiv on TIV_NUMERO_RMV=inscripcion_cpmv
 --where errores<>'' and tiv_codigo_titulo_sic='0206258'
@@ -44,15 +57,25 @@ _temp.tivCodigoTituloSicErr v
 on tiv.tiv_numero_rmv=v.inscripcion_cpmv
 and tiv.tiv_fecha_vencimiento=convert(date,v.fecha_vencimiento,105)
 where tiv_codigo_titulo_sic='0206258'
-and 1=0 --desactivar pues ya se reportó (volver a activar para mantener consistencia)
+--and 1=0 --desactivar pues ya se reportó (volver a activar para mantener consistencia)
 --Fin sin calificación por código sic errado
 --------------------------------------------------------------------------------------
 
 
 --Calificación de la emisión 02.003866 de Pharmabrand
---Se obtuvo de la web de la bvq, emisiones, fecha de aprobación, calificación y calificadora inicial. Pharmabrand (venció nov-2024)
-if 
-1=0 and --desactivar pues ya se reportó
+--Se obtuvo de la web de la bvq, emisiones, fecha de aprobación, calificación y calificadora inicial. Pharmabrand (venció 21-nov-2024)
+
+--2 Faltaba la calificación del papel comercial de Pharmabrand desde el 31-oct-2023 al 28-feb-2025
+select top 1 Emisor=ems_nombre,Vencimiento=tiv_fecha_vencimiento,Papel='Papel comercial',Valor=enc_valor
+--,[Fecha calif. desde]=convert(datetime,'20231031')
+--,[Fecha calif. hasta]=enc_fecha_desde
+from bvq_administracion.titulo_valor tiv
+join bvq_administracion.emisor ems on tiv_emisor=ems_id
+join bvq_administracion.emision_calificacion enc on enc.enc_numero_corto_emision=TIV_CODIGO_TITULO_SIC
+where tiv_codigo_titulo_sic like '%3866' order by enc_fecha_desde
+
+if
+--1=0 and --desactivar pues ya se reportó
 not exists(
 	select * from bvq_administracion.EMISION_CALIFICACION where enc_numero_emision='2023.Q.02.003866' and enc_fecha_desde='20231031'
 )
@@ -63,12 +86,14 @@ not exists(
 		,'2023.Q.02.003866',10,'20231031','AAA',21,'0203866'
 	)
 
-
+--3 La fecha fin del patrimonio de Banco del Pacífico causaba que se sobreponga con otro rango de fechas
+select Emisor='Banco del pacífico',[Fecha fin antigua del patrimonio]=convert(datetime,'20231231')
+,[Fecha fin nueva]=convert(datetime,'20231108')
 --Patrimonio técnico sobrepuesto, Banco del pacífico
 update vba set vba_fecha_hasta='20231108'
 --select *
 from bvq_administracion.variables_balance vba where ems_id=59 and vba_fecha_hasta='20231231'
-and 1=0 --desactivar pues ya se reportó (no está en producción)
+--and 1=0 --desactivar pues ya se reportó (no está en producción)
 
 
 
@@ -87,7 +112,7 @@ and cva_codigo_sb is null
 
 
 --resolución en encargo fiduciario Santa cruz
---No prob. porque el número de resolución solo se utiliza en estructuras
+--No prob. porque documento de aprobación solo se utiliza en estructuras
 update fon set fon_numero_resolucion='SN'
 from bvq_backoffice.fondo fon
 where fon_numeracion in ('MONTECRISTI-2015-12-29','MONTECRISTI-2015-12-29-2')
@@ -96,7 +121,7 @@ where fon_numeracion in ('MONTECRISTI-2015-12-29','MONTECRISTI-2015-12-29-2')
 
 --tiv_numero_supercias en encargo fiducuciario
 --No prob. porque el número de resolución solo se utiliza en estructuras
-update fon set tiv_numero_supercias='SCVS-INMV-DNNF-2019-1811'
+update tiv set tiv_numero_supercias='SCVS-INMV-DNNF-2019-1811'
 from bvq_backoffice.fondo fon join bvq_administracion.titulo_valor tiv on tiv.tiv_id=fon.fon_tiv_id
 where fon_numeracion in ('MONTECRISTI-2015-12-29','MONTECRISTI-2015-12-29-2')
 --FIN SOLO ESTOS ESTÁN ACTIVOS ----------------------------------------------
