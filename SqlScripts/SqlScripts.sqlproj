@@ -312,6 +312,10 @@
     <None Include="Functions\Days360Nasd.sql" />
     <None Include="Change Scripts\Patrimonios faltantes 2.sql" />
     <None Include="Stored Procedures\GenerarComparador.sql" />
+    <None Include="Change Scripts\liqQG.sql" />
+    <None Include="Views\slcDesdeAgo2025.sql" />
+    <None Include="Views\xoperaciones.sql" />
+    <None Include="Views\liqQG.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Change Scripts\Tabla titulo_flujo_comun.sql" />
