@@ -81,17 +81,19 @@ from bvq_backoffice.fondo fon
 where fon_id in (876,877,878) and fon_numeracion like 'MDF-2024-12-20%'
 and fon_procedencia<>'N'
 
+--select * from _temp.xoperaciones x where xfval in ('20241220','20241224','20241226','20241203')
 --Compras de diciembre 2024 sin casas de valores o sin bolsa
 update fon set fon_cva_id=cva.cva_id,fon_procedencia='G'
---select fon.fon_id,fon_cva_id,fon_procedencia,*
+--select fon.fon_id,fon_cva_id,fon_procedencia,fon_numero_liquidacion,*
 from bvq_backoffice.historico_titulos_portafolio htp
 join bvq_backoffice.titulos_portafolio tpo on htp_tpo_id=tpo_id
 join bvq_backoffice.fondo fon on fon.fon_id=tpo.fon_id
 join bvq_administracion.titulo_valor tiv on tiv.tiv_id=htp.tiv_id
 join bvq_administracion.emisor ems on tiv_emisor=ems_id
 join bvq_administracion.item_catalogo itc on ems.ems_sector=itc.itc_id
-left join (values (879,'PCV'),(881,'PCV'),(882,'PCV')
+join (values (854,'ADV')
 ,(872,'SCR'),(873,'SCR'),(874,'SCR')
+,(879,'PCV'),(881,'PCV'),(882,'PCV')
 ) v(fonid,codcas)
 on fon.fon_id=v.fonid
 left join bvq_administracion.casa_valores cva on cva.cva_siglas=v.codcas
@@ -103,10 +105,12 @@ and fon_cva_id is null
 
 --Casa de valores faltante (Advfinsa) en negociación de Telconet de diciembre
 --select * from bvq_administracion.casa_valores where cva_nombre like 'adv'
+/*
 update fon set fon_cva_id=1
 --select fon_cva_id,*
 from bvq_backoffice.fondo fon where fon_id=854
 and fon_cva_id is null
+*/
 
 --Cambios realizados el 27-oct-2026-------------------
 --Custodio en inversión de Banco Pichincha
