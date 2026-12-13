@@ -60,6 +60,11 @@ using (TransactionScope scope = new TransactionScope())
     WriteCode("BVQ_ADMINISTRACION", "ObtenerEmisoresPorId", "Stored Procedure");
     WriteCode("BVQ_BACKOFFICE", "ObtenerUltimoVencimientoPagado", "Stored Procedure");
     WriteCode("BVQ_BACKOFFICE", "ObtenerEstructuraIsspolG01", "Stored Procedure");
+    WriteCode("BVQ_BACKOFFICE", "LiquidacionAReportar", "View");
+    WriteCode("_temp", "liqQG", "View");
+    WriteCode("_temp", "slcDesdeAgo2025", "View");
+    WriteCode("_temp", "xoperaciones", "View");
+    WriteCode("dbo", "GenerarCortesListPorRangoMes", "Stored Procedure");
 
     conn.Close();
     scope.Complete();

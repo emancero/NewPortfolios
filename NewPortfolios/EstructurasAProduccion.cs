@@ -12,6 +12,20 @@ internal class EstructurasAProduccion
     {
         /************************************************************/
         //Paso a producción de estructuras
+        comm.CommandText = "dropifexists '_temp.liqQG'";
+        comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("liqQG", "View", suffix: false);
+        comm.CommandText = "dropifexists '_temp.slcDesdeAgo2025'";
+        comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("xoperaciones", "View", suffix: false);
+        comm.CommandText = "dropifexists '_temp.xoperaciones'";
+        comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("xoperaciones", "View", suffix: false);
+        comm.CommandText = "dropifexists 'dbo.GenerarCortesListPorRangoMes'";
+        comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("GenerarCortesListPorRangoMes", "Stored Procedure", suffix: false);
+        comm.CommandText = (new GetObjectCode()).ChangeAlterToCreate(comm.CommandText);
+
         comm.CommandText = "dropifexists 'BVQ_BACKOFFICE.ESTRUCTURA_ISSPOL_G04'";
         comm.ExecuteNonQuery();
         comm.CommandText = (new GetObjectCode()).GetCode("ESTRUCTURA_ISSPOL_G04", "Change Script", suffix: false);
@@ -190,8 +204,9 @@ internal class EstructurasAProduccion
         comm.CommandText = (new GetObjectCode()).ChangeAlterToCreate(comm.CommandText);
         comm.ExecuteNonQuery();
 
-        //    comm.CommandText = (new GetObjectCode()).GetCode("Fixes estructuras", "Change Script", suffix: false);
-        //    comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("Fixes estructuras", "Change Script", suffix: false);
+        comm.ExecuteNonQuery();
+
         comm.CommandText = "dropifexists 'bvq_administracion.periodicidadSB'";
         comm.ExecuteNonQuery();
         comm.CommandText = (new GetObjectCode()).GetCode("PeriodicidadSB", "View", suffix: false);
@@ -254,8 +269,8 @@ internal class EstructurasAProduccion
         comm.CommandText = (new GetObjectCode()).GetCode("Casas de valores ago 2025", "Change Script", suffix: false);
         comm.ExecuteNonQuery();
 
-        comm.CommandText = (new GetObjectCode()).GetCode("Patrimonios faltantes 2", "Change Script", suffix: false);
-        comm.ExecuteNonQuery();
+        //comm.CommandText = (new GetObjectCode()).GetCode("Patrimonios faltantes 2", "Change Script", suffix: false);
+        //comm.ExecuteNonQuery();
 
         //Fin paso a producción estructuras
         /**********************************************************/
