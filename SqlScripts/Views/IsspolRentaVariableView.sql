@@ -81,6 +81,7 @@
               FOR XML PATH('')), 1, 1, '')
  ),
  PRECIO_INFO_BASICA=MAX(PRECIO_INFO_BASICA)
+,htp_numeracion
   from(  
    select   
  TVL_NOMBRE=COALESCE(TVLH_TIPOSC, TVL_CODIGO ),  
