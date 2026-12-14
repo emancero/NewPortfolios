@@ -1,5 +1,5 @@
 ﻿CREATE view bvq_backoffice.IsspolRentaVariableView as
- select   
+  select   
  TVL_NOMBRE=TVL_NOMBRE,  
  CUENTA_CONTABLE=CUENTA_CONTABLE,  
  VECTOR_PRECIO=VECTOR_PRECIO,  
@@ -81,7 +81,6 @@
               FOR XML PATH('')), 1, 1, '')
  ),
  PRECIO_INFO_BASICA=MAX(PRECIO_INFO_BASICA)
- ,htp_numeracion
   from(  
    select   
  TVL_NOMBRE=COALESCE(TVLH_TIPOSC, TVL_CODIGO ),  
@@ -136,8 +135,8 @@
 
 
 
-  
-  
+
+
   
   
 ,  
