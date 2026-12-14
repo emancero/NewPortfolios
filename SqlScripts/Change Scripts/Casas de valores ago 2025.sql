@@ -290,6 +290,11 @@ from bvq_backoffice.fondo fon where fon_numeracion like 'HSC-2026-04-10-3' and f
 update fon set fon_procedencia='N'
 from bvq_backoffice.fondo fon where fon_numeracion like 'MDF-2026-05-07%'--fon_id between 1076 and 1078--1077
 
+update fon set fon_numero_liquidacion=liq,fon_procedencia='G'
+from bvq_backoffice.fondo fon join
+(values
+	(1021,358508),(1036,358568),(1031,358519),(1033,358523),(1035,358521),(1032,358518),(1034,358522),(1037,358520),(1038,358524),(1020,358509),(1039,358517),(1040,358567),(1022,358510),(1026,358511),(1025,358512),(1024,358513),(1027,358515),(1028,358516)
+) v(fonid,liq) on fon.fon_id=v.fonid
 
 commit tran
 
