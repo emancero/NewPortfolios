@@ -158,7 +158,7 @@ from bvq_administracion.emision_calificacion enc
 where enc_numero_emision='2022.G.02.003580' and enc_valor like 'A%-'
 
 --Patrimonio técnico Banco Internacional y fondo LegacyPrime para nov 2025
-if not exists (select * from bvq_administracion.variables_balance where vba_fecha_desde='20251101' and ems_id in (61,1105))
+if 1=0 and not exists (select * from bvq_administracion.variables_balance where vba_fecha_desde='20251101' and ems_id in (61,1105))
 begin
 	if not exists(
 		select * from bvq_administracion.variables_balance where ems_id in (61,1105) and
@@ -290,12 +290,30 @@ from bvq_backoffice.fondo fon where fon_numeracion like 'HSC-2026-04-10-3' and f
 update fon set fon_procedencia='N'
 from bvq_backoffice.fondo fon where fon_numeracion like 'MDF-2026-05-07%'--fon_id between 1076 and 1078--1077
 
-update fon set fon_numero_liquidacion=liq,fon_procedencia='G'
+--13-dic
+update fon set fon_numero_liquidacion=liq,fon_procedencia='G',fon_cva_id=76
 from bvq_backoffice.fondo fon join
 (values
 	(1021,358508),(1036,358568),(1031,358519),(1033,358523),(1035,358521),(1032,358518),(1034,358522),(1037,358520),(1038,358524),(1020,358509),(1039,358517),(1040,358567),(1022,358510),(1026,358511),(1025,358512),(1024,358513),(1027,358515),(1028,358516)
 ) v(fonid,liq) on fon.fon_id=v.fonid
 
+
+update fon set fon_cva_id=cvaid
+from bvq_backoffice.fondo fon join
+(values
+	(1001,23),(1002,56),(1003,61),(1004,65),(1007,56),(1009,65),(1048,56),(1055,17),(1057,29),(1058,59),(1058,59),(1059,65),(1059,65),(1062,61),(1063,56),(1064,28),(1066,56),(1067,56),(1070,59),(1070,59),(1071,59),(1083,28),(1084,56),(1085,69),(1086,62),(1109,38),(944,35),(964,28)
+) v(fonid,cvaid) on fon.fon_id=v.fonid
+
+
+update fon set FON_NUMERO_LIQUIDACION=liq
+from bvq_backoffice.fondo fon join
+(values
+	(1058,362117),(1059,362148),(1070,363755)
+) v(fonid,liq) on fon.fon_id=v.fonid
+
+update cva set cva_codigo_sb='CV27'
+from bvq_administracion.casa_valores cva
+where cva_id=35
 commit tran
 
 --select tpo_estado,fon_id,* from bvq_backoffice.titulos_portafolio tpo where tpo_numeracion='HSC-2026-04-10-3'
