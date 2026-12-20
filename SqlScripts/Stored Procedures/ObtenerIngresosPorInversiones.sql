@@ -7,7 +7,7 @@ BEGIN
 
 	DECLARE 
         @FechaInicioMes DATE,
-        @FechaFinMes    DATE;
+        @FechaFinMes    DATETIME;
 
     SET @FechaInicioMes = DATEFROMPARTS(
                               YEAR(@i_fechaOperacion),
@@ -16,6 +16,9 @@ BEGIN
                           );
 
     SET @FechaFinMes = EOMONTH(@i_fechaOperacion);
+	if @FechaFinMes>='20261130'
+		set @FechaFinMes=dateadd(s,86399,@FechaFinMes)
+
     SELECT
 		inversion = SCI_NOMBRE,--CONCAT(sector, ' ', tiv_tipo_renta),
 		sum(capital) as capital,
