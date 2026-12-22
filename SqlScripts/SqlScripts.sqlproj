@@ -317,6 +317,7 @@
     <None Include="Views\xoperaciones.sql" />
     <None Include="Views\liqQG.sql" />
     <None Include="Views\IsspolRentaVariableView.sql" />
+    <None Include="Stored Procedures\ActualizarIsspolPeriodoFrase.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Change Scripts\Tabla titulo_flujo_comun.sql" />
