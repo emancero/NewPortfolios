@@ -104,7 +104,7 @@ VALNOM_ANTERIOR=VALNOM_ANTERIOR,
    select    
    TVL_NOMBRE=
         COALESCE(case when TVL_CODIGO='PCO' and tiv_subtipo=4 then 'PCI' end, TVLH_TIPOSC, TVL_CODIGO )
-        +case when tiv_split_de is not null and tiv_split_de not in ('0','') then
+        +case when tiv_split_de is not null and tiv_split_de not in ('0','') and isnull(tvl_codigo,'') not in ('CPV') then
             '-SUT2'
         when tiv_numero_tramo_sicav is not null then
             '-T'+ltrim(tiv_numero_tramo_sicav)
@@ -337,7 +337,7 @@ ABONO_INTERES=TPO_ABONO_INTERES,
    and    
    TIV_TIPO_RENTA=153 
    --ORDER BY TVL_CODIGO,EMS_NOMBRE,TIV_FECHA_VENCIMIENTO    
-  ) s    
+) s    
   group by  TVL_NOMBRE,CUENTA_CONTABLE,VECTOR_PRECIO,TIPO,CUPON,PLAZO_PACTADO,FECHA_VENCIMIENTO_CONVENIO_PAGO,FECHA_SUSCRIPCION_CONVENIO_PAGO    
   ,FECHA_DE_VENCIMIENTO,DECRETO_EMISOR,INTERVINIENTES,PRECIO_DE_HOY,DIAS_POR_VENCER,FECHA_VALOR_DE_COMPRA,YIELD,PRECIO,SECTOR,MONTO_EMITIDO,PATRIMONIO    
   ,CALIFICADORA_DE_RIESGO,CALIFICACION_DE_RIESGO,FECHA_DE_PAGO_ULTIMO_CUPON,DIAS_DE_INTERES_GANADO,PCT_A_AJUSTAR,DIAS_POR_VENCER_COMPRA,PCT_AJUSTE_DIARIO    
