@@ -83,7 +83,7 @@ update fon set
 	 fon_procedencia=fon2.fon_procedencia
 from bvq_backoffice.fondo fon
 join (select tpo_fecha_ingreso,fon_id,tpo_cantidad=sum(tpo_cantidad) from bvq_backoffice.titulos_portafolio group by fon_id,tpo_fecha_ingreso) tpo on fon.fon_id=tpo.fon_id
-join sicavest.bvq_backoffice.fondo fon2 on fon2.fon_id=fon.fon_id
+join [192.168.2.114].sicavest.bvq_backoffice.fondo fon2 on fon2.fon_id=fon.fon_id
 where isnull(fon.fon_procedencia,'')<>isnull(fon2.fon_procedencia,'')
 and fon.fon_id not in (876,877,878)
 and datediff(m,tpo_fecha_ingreso,'20241201')=0
@@ -92,7 +92,7 @@ and fon2.fon_procedencia in ('Q','G') and fon.fon_numero_liquidacion<1e5
 update fon set fon_procedencia=fon2.fon_procedencia
 from bvq_backoffice.fondo fon
 join (select tpo_fecha_ingreso,fon_id,tpo_cantidad=sum(tpo_cantidad) from bvq_backoffice.titulos_portafolio group by fon_id,tpo_fecha_ingreso) tpo on fon.fon_id=tpo.fon_id
-join sicavest.bvq_backoffice.inversion fon2 on fon2.fon_id=fon.fon_id
+join [192.168.2.114].sicavest.bvq_backoffice.inversion fon2 on fon2.fon_id=fon.fon_id
 where isnull(fon.fon_procedencia,'')<>isnull(fon2.fon_procedencia,'')
 and fon.fon_id not in (876,877,878)
 and not (
