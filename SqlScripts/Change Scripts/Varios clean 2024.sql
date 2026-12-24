@@ -1,7 +1,7 @@
 --No existe fon_numeracion MDF-2014-02-06 pero sí hay registros con esta numeración en TITULOS_PORTAFOLIO
 --cuyo campo fon_id (319) apunta al fondo con la numeración MDF-2014-02-06-2
-if exists(select fon_id, * from bvq_backoffice.fondo fon where fon_numeracion='MDF-2014-02-06')
-and not exists(select fon_id,tpo_numeracion from bvq_backoffice.titulos_portafolio tpo where tpo_numeracion='MDF-2014-02-06')
+if not exists(select fon_id, * from bvq_backoffice.fondo fon where fon_numeracion='MDF-2014-02-06')
+and exists(select fon_id,tpo_numeracion from bvq_backoffice.titulos_portafolio tpo where tpo_numeracion='MDF-2014-02-06')
 begin
 	--select dbo.colstr('bvq_backoffice.fondo')
 	insert into bvq_backoffice.fondo
