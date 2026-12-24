@@ -12,19 +12,32 @@ internal class EstructurasAProduccion
     {
         /************************************************************/
         //Paso a producción de estructuras
-        comm.CommandText = "dropifexists '_temp.liqQG'";
-        comm.ExecuteNonQuery();
-        comm.CommandText = (new GetObjectCode()).GetCode("liqQG", "View", suffix: false);
         comm.CommandText = "dropifexists '_temp.slcDesdeAgo2025'";
         comm.ExecuteNonQuery();
-        comm.CommandText = (new GetObjectCode()).GetCode("xoperaciones", "View", suffix: false);
+        comm.CommandText = (new GetObjectCode()).GetCode("slcDesdeAgo2025", "View", suffix: false);
+        comm.ExecuteNonQuery();
+
         comm.CommandText = "dropifexists '_temp.xoperaciones'";
         comm.ExecuteNonQuery();
         comm.CommandText = (new GetObjectCode()).GetCode("xoperaciones", "View", suffix: false);
+        comm.ExecuteNonQuery();
+
+        comm.CommandText = "dropifexists '_temp.liqQG'";
+        comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("liqQG", "View", suffix: false);
+        comm.ExecuteNonQuery();
+
+        /*comm.CommandText = "dropifexists 'bvq_backoffice.IsspolRentaVariableView'";
+        comm.ExecuteNonQuery();
+        comm.CommandText = (new GetObjectCode()).GetCode("IsspolRentaVariableView", "View", suffix: false);
+        comm.ExecuteNonQuery();*/
+
+
         comm.CommandText = "dropifexists 'dbo.GenerarCortesListPorRangoMes'";
         comm.ExecuteNonQuery();
         comm.CommandText = (new GetObjectCode()).GetCode("GenerarCortesListPorRangoMes", "Stored Procedure", suffix: false);
         comm.CommandText = (new GetObjectCode()).ChangeAlterToCreate(comm.CommandText);
+        comm.ExecuteNonQuery();
 
         comm.CommandText = "dropifexists 'BVQ_BACKOFFICE.ESTRUCTURA_ISSPOL_G04'";
         comm.ExecuteNonQuery();
