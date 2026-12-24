@@ -57,7 +57,7 @@ _temp.tivCodigoTituloSicErr v
 on tiv.tiv_numero_rmv=v.inscripcion_cpmv
 and tiv.tiv_fecha_vencimiento=convert(date,v.fecha_vencimiento,105)
 where tiv_codigo_titulo_sic='0206258'
---and 1=0 --desactivar pues ya se reportó (volver a activar para mantener consistencia)
+and 1=1 --desactivar pues ya se reportó (volver a activar para mantener consistencia)
 --Fin sin calificación por código sic errado
 --------------------------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ join bvq_administracion.emision_calificacion enc on enc.enc_numero_corto_emision
 where tiv_codigo_titulo_sic like '%3866' order by enc_fecha_desde
 
 if
---1=0 and --desactivar pues ya se reportó
+1=1 and --desactivar pues ya se reportó
 not exists(
 	select * from bvq_administracion.EMISION_CALIFICACION where enc_numero_emision='2023.Q.02.003866' and enc_fecha_desde='20231031'
 )
@@ -101,7 +101,7 @@ from bvq_administracion.variables_balance vba where ems_id=59 and vba_fecha_hast
 ------------------------------------------------------------------------------------------------------
 
 
-
+/*
 --SOLO ESTOS ESTÁN ACTIVOS ----------------------------------------------
 --18/feb/2026
 --"Más Valores" es CAVAMASA
@@ -125,7 +125,7 @@ update tiv set tiv_numero_supercias='SCVS-INMV-DNNF-2019-1811'
 from bvq_backoffice.fondo fon join bvq_administracion.titulo_valor tiv on tiv.tiv_id=fon.fon_tiv_id
 where fon_numeracion in ('MONTECRISTI-2015-12-29','MONTECRISTI-2015-12-29-2')
 --FIN SOLO ESTOS ESTÁN ACTIVOS ----------------------------------------------
-
+*/
 
 
 
