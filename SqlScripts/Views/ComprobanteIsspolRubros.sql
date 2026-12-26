@@ -66,11 +66,18 @@
 		join BVQ_BACKOFFICE.FONDO ITRFON on ITR.FON_ID=ITRFON.FON_ID
 	) ITRFON
 	on ITRFON.FON_NUMERACION=e.tpo_numeracion
-
+	
 	left--xx
 	join bvq_backoffice.perfiles_isspol p
 	on
 		tvl_codigo=tippap
+		--EMN: 25-dic-2026
+		and (
+			not (p.publico_financiero=1 and e.ems_sector<>211)
+			and not (p.publico_financiero=0 and e.ems_sector=211)
+		--	--or (e.ems_sector=211 and p.sector=211)--p.sector--211=e.ems_sector--p.sector=e.ems_sector
+		)
+
 		and (
 			e.por_id=p.p_por_id or p.prefijo='2.1.02.'
 			--títulos reclasificados
