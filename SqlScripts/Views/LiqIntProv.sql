@@ -1,4 +1,4 @@
-﻿CREATE view BVQ_BACKOFFICE.LiqIntProv as
+﻿alter view BVQ_BACKOFFICE.LiqIntProv as
 	with LiqProp as
 	(
 		select
@@ -196,11 +196,15 @@
 			--campos de evtCap
 			,vn
 			,ajusteVe
+			,ems_sector
 			from costo l
 			join
 			bvq_backoffice.evttemp e
 			on l.htp_id=e.htp_id and l.es_vencimiento_interes=e.es_vencimiento_interes
-			left join (select tiv_id,tiv_tipo_renta from bvq_administracion.titulo_valor tiv) tiv on tiv.tiv_id=e.tiv_id
+			left join (
+				select tiv_id,tiv_tipo_renta,ems_sector from bvq_administracion.titulo_valor tiv
+				join bvq_administracion.emisor ems on tiv_emisor=ems_id
+			) tiv on tiv.tiv_id=e.tiv_id
 			left join (
 				select capMonto=evp_valor_efectivo,capHtpId=evt_id
 				from bvq_backoffice.evento_portafolio
