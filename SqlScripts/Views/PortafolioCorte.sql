@@ -593,6 +593,9 @@
 		join corteslist cl on cl.c >= tfl_fecha_inicio_orig and cl.c<=case when irn_ignorar=1 and retr_no_ingresado_este_mes=1 then fecha_vencimiento_original else tfl_fecha_vencimiento2 end
 		and e.htp_id<>8829100001533
 		where htp_tiene_valnom=1
+		--EMN: 31-dic-2026 en estos títulos estaba calculando incorrectamente
+		--la fecha de último cupón
+		or htp_tpo_id in (71,72,1736,1737) and c>='20261214'
 		group by htp_tpo_id,cl.c
 	) ev on htp.c=ncorte and (
 		ev.htp_tpo_id2=htp.tpo_id and isnull(progs.ipr_es_cxc,0)=0 and htp.tpo_id not in (2487,2545,2546)
@@ -611,4 +614,3 @@
 	--left join bvq_prevencion.personacomitente per on por.ctc_id=per.ctc_id
 	/*left join BVQ_BACKOFFICE.AJUSTES_DE_ACCRUAL AJU
 	on HTP.TPO_ID=AJU.AJU_TPO_ID AND c>=AJU_DATE*/
-
